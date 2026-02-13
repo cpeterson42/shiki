@@ -106,6 +106,15 @@ export async function loadLangs() {
       json.embeddedLangs = (json.embeddedLangs || []).filter(i => !includes.includes(i)) || []
     }
 
+    // Fix shellscript argument_context: remove (?!>) lookahead that causes
+    // wrong highlighting of last char before > in angle brackets (e.g. `cmd <arg>`)
+    // https://github.com/shikijs/shiki/issues/1146
+    if (json.name === 'shellscript') {
+      const pat = json.repository?.argument_context?.patterns?.[0]
+      if (pat?.match)
+        pat.match = pat.match.replace('(?!>)', '')
+    }
+
     resolvedLangs.push(json)
   }
 
